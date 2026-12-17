@@ -17,8 +17,10 @@ import org.springframework.data.solr.core.DefaultQueryParser;
 import org.springframework.data.solr.core.SolrTemplate;
 import org.springframework.data.solr.core.query.*;
 import org.springframework.data.solr.core.query.result.FacetPage;
+import org.springframework.data.solr.core.query.result.SolrResultPage;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -56,8 +58,12 @@ public class AdvancedNoticeSolrRepositoryImpl implements AdvancedNoticeSolrRepos
      */
     @Override
     public List<NoticeSolr> findNoticesByCriteria(List<Criterion> criteria, Sort sort, Pageable page) {
+        Criteria builtCriteria = builderQuery.buildQuery(criteria);
+        if (builtCriteria == null) {
+            return Collections.emptyList();
+        }
 
-        SimpleQuery solrQuery = new SimpleQuery(builderQuery.buildQuery(criteria), page);
+        SimpleQuery solrQuery = new SimpleQuery(builtCriteria, page);
 
         DefaultQueryParser dqp = new DefaultQueryParser(null);
         String actualQuery = dqp.getQueryString(solrQuery, null);
@@ -93,6 +99,9 @@ public class AdvancedNoticeSolrRepositoryImpl implements AdvancedNoticeSolrRepos
     @Override
     public FacetPage<NoticeSolr> findNoticesWithFacetQuery(List<Criterion> criteriaNotice, List<Criterion> criteriaExemp, List<String> facettes, List<CriterionFacette> facetteFilter, Sort sort, Pageable page) {
         FacetQuery query = builderQuery.constructFacetQuery(criteriaNotice, criteriaExemp);
+        if (query.getCriteria() == null) {
+            return new SolrResultPage<>(Collections.emptyList(), page, 0L, null);
+        }
         query = builderQuery.addFacetsFilters(query, facetteFilter);
 
         //request handler nécessaire pour les facettes au niveau exemplaire

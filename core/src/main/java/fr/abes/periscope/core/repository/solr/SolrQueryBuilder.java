@@ -27,6 +27,9 @@ public class SolrQueryBuilder {
      * @return Criteria Requête SolR
      */
     public Criteria buildQuery(List<Criterion> criterions) {
+        if (criterions == null || criterions.isEmpty()) {
+            return null;
+        }
         Criteria criteria = null;
         for (Criterion criterion : criterions) {
             // Bloc de critère PCP
@@ -93,21 +96,45 @@ public class SolrQueryBuilder {
         return criteria;
     }
 
+    /**
+     * Chaîne un critère SolR unitaire sur la requête en cours de construction.
+     * Un critère cible nul (issu d'un bloc sans valeur exploitable) est ignoré sans modifier la requête accumulée.
+     *
+     * @param criteria        Critère accumulé jusque-là (peut être nul)
+     * @param criteriaToChain Critère à chaîner (peut être nul)
+     * @param criterion       Bloc d'origine portant l'opérateur logique inter-blocs
+     * @return Critère combiné, ou {@code criteria} inchangé si {@code criteriaToChain} est nul
+     */
     private Criteria chainCriteria(Criteria criteria, Criteria criteriaToChain, Criterion criterion) {
+        if (criteriaToChain == null) {
+            return criteria;
+        }
         if (criteria == null) {
             criteria = criteriaToChain;
-        }
-        else {
-            switch (criterion.getBlocOperator()) {
-                case LogicalOperator.AND:criteria.and(criteriaToChain);break;
-                case LogicalOperator.OR:criteria.or(criteriaToChain);break;
-                case LogicalOperator.EXCEPT:criteria.and(criteriaToChain.notOperator());
+        } else {
+            String blocOperator = (criterion != null && criterion.getBlocOperator() != null)
+                    ? criterion.getBlocOperator()
+                    : LogicalOperator.AND;
+            switch (blocOperator) {
+                case LogicalOperator.OR:
+                    criteria.or(criteriaToChain);
+                    break;
+                case LogicalOperator.EXCEPT:
+                    criteria.and(criteriaToChain.notOperator());
+                    break;
+                case LogicalOperator.AND:
+                default:
+                    criteria.and(criteriaToChain);
+                    break;
             }
         }
         return criteria.connect();
     }
 
     private Criteria buildPpnParentQuery(CriterionPpnParent criterion) {
+        if (criterion == null || criterion.getPpnParent() == null || criterion.getPpnParent().isEmpty()) {
+            return null;
+        }
         Iterator<String> valueIterator = criterion.getPpnParent().iterator();
 
         Criteria myCriteria;
@@ -132,6 +159,9 @@ public class SolrQueryBuilder {
      * @return Criteria Requête SolR
      */
     private Criteria buildPcpQuery(CriterionPcp criterion) {
+        if (criterion == null || criterion.getPcp() == null || criterion.getPcp().isEmpty()) {
+            return null;
+        }
 
         Iterator<String> pcpIterator = criterion.getPcp().iterator();
         Iterator<String> pcpOperatorIterator = criterion.getPcpOperators().iterator();
@@ -188,6 +218,9 @@ public class SolrQueryBuilder {
      * @return Criteria Requête SolR
      */
     private Criteria buildRcrQuery(CriterionRcr criterion) {
+        if (criterion == null || criterion.getRcr() == null || criterion.getRcr().isEmpty()) {
+            return null;
+        }
 
         Iterator<String> rcrIterator = criterion.getRcr().iterator();
         Iterator<String> rcrOperatorIterator = criterion.getRcrOperators().iterator();
@@ -244,6 +277,9 @@ public class SolrQueryBuilder {
      * @return Criteria Requête SolR
      */
     private Criteria buildTitleWordsQuery(CriterionTitleWords criterion) {
+        if (criterion == null || criterion.getTitleWords() == null || criterion.getTitleWords().isEmpty()) {
+            return null;
+        }
 
         Iterator<String> valueIterator = criterion.getTitleWords().iterator();
         Iterator<String> operatorIterator = criterion.getTitleWordOperators().iterator();
@@ -315,6 +351,9 @@ public class SolrQueryBuilder {
      * @return Criteria Requête SolR
      */
     private Criteria buildCountryQuery(CriterionCountry criterion) {
+        if (criterion == null || criterion.getCountries() == null || criterion.getCountries().isEmpty()) {
+            return null;
+        }
 
         Iterator<String> countryIterator = criterion.getCountries().iterator();
         Iterator<String> operatorIterator = criterion.getCountryOperators().iterator();
@@ -359,6 +398,9 @@ public class SolrQueryBuilder {
      * @return Criteria Requête SolR
      */
     private Criteria buildPpnQuery(CriterionPpn criterion) {
+        if (criterion == null || criterion.getPpn() == null || criterion.getPpn().isEmpty()) {
+            return null;
+        }
 
         Iterator<String> valueIterator = criterion.getPpn().iterator();
 
@@ -384,6 +426,9 @@ public class SolrQueryBuilder {
      * @return Criteria Requête SolR
      */
     private Criteria buildLanguageQuery(CriterionLanguage criterion) {
+        if (criterion == null || criterion.getLanguages() == null || criterion.getLanguages().isEmpty()) {
+            return null;
+        }
 
         Iterator<String> langueIterator = criterion.getLanguages().iterator();
         Iterator<String> langueOperatorIterator = criterion.getLanguageOperators().iterator();
@@ -426,6 +471,9 @@ public class SolrQueryBuilder {
      * @return Criteria Requête SolR
      */
     private Criteria buildEditorQuery(CriterionEditor criterion) {
+        if (criterion == null || criterion.getEditors() == null || criterion.getEditors().isEmpty()) {
+            return null;
+        }
 
         Iterator<String> editorIteror = criterion.getEditors().iterator();
         Iterator<String> editorOperatorIterator = criterion.getEditorOperators().iterator();
@@ -470,6 +518,9 @@ public class SolrQueryBuilder {
      * @return Criteria Requête SolR
      */
     private Criteria buildIssnQuery(CriterionIssn criterion) {
+        if (criterion == null || criterion.getIssn() == null || criterion.getIssn().isEmpty()) {
+            return null;
+        }
 
         Iterator<String> issnIterator = criterion.getIssn().iterator();
 
@@ -494,6 +545,9 @@ public class SolrQueryBuilder {
      * @return Criteria Requête SolR
      */
     private Criteria buildStatutBibQuery(CriterionStatutBib criterion) {
+        if (criterion == null || criterion.getStatutBibliotheque() == null || criterion.getStatutBibliotheque().isEmpty()) {
+            return null;
+        }
         Iterator<String> statutIterator = criterion.getStatutBibliotheque().iterator();
         Iterator<String> statutOperatorIterator = criterion.getStatutOperators().iterator();
 
@@ -587,20 +641,24 @@ public class SolrQueryBuilder {
 
     public FacetQuery constructFacetQuery(List<Criterion> criteriaNotice, List<Criterion> criteriaExemp) {
         SimpleQuery parent = new SimpleQuery();
-        if (!criteriaExemp.isEmpty()) {
-            SimpleQuery solrQuery = new SimpleQuery(buildQuery(criteriaExemp));
-            DefaultQueryParser dqp = new DefaultQueryParser(null);
-            String actualQuery = dqp.getQueryString(solrQuery, null);
-            parent = new SimpleQuery("{!parent which=notice_type:notice}" + actualQuery);
+        if (criteriaExemp != null && !criteriaExemp.isEmpty()) {
+            Criteria exempCriteria = buildQuery(criteriaExemp);
+            if (exempCriteria != null) {
+                SimpleQuery solrQuery = new SimpleQuery(exempCriteria);
+                DefaultQueryParser dqp = new DefaultQueryParser(null);
+                String actualQuery = dqp.getQueryString(solrQuery, null);
+                parent = new SimpleQuery("{!parent which=notice_type:notice}" + actualQuery);
+            }
         }
         FacetQuery query = new SimpleFacetQuery();
+        Criteria noticeCriteria = (criteriaNotice != null && !criteriaNotice.isEmpty()) ? buildQuery(criteriaNotice) : null;
         if (parent.getCriteria() != null) {
             query = new SimpleFacetQuery(parent.getCriteria());
-            if (!criteriaNotice.isEmpty()) {
-                query.addFilterQuery(new SimpleFilterQuery(buildQuery(criteriaNotice)));
+            if (noticeCriteria != null) {
+                query.addFilterQuery(new SimpleFilterQuery(noticeCriteria));
             }
-        } else {
-            query.addCriteria(buildQuery(criteriaNotice));
+        } else if (noticeCriteria != null) {
+            query.addCriteria(noticeCriteria);
         }
         return query;
     }

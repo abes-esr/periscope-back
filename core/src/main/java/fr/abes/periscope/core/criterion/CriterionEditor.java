@@ -35,26 +35,7 @@ public class CriterionEditor extends Criterion {
      */
     public CriterionEditor(String blocOperator, List<String> candidatesEditor, List<String> candidatesOperator) {
         super(blocOperator, TYPE_NOTICE.BIBLIO);
-
-        if (candidatesEditor.isEmpty()) {
-            throw new IllegalCriterionException("Criteria list is empty");
-        }
-
-        if (candidatesOperator.size() != candidatesEditor.size()) {
-            throw new CriterionOperatorMismatchException("Criteria list size mismatch the operators list size");
-        }
-
-        boolean onlyAcceptedOperator = candidatesOperator.stream().allMatch(operator -> (
-                LogicalOperator.AND.equals(operator) ||
-                        LogicalOperator.OR.equals(operator) ||
-                        LogicalOperator.EXCEPT.equals(operator)));
-
-        if (!onlyAcceptedOperator) {
-            throw new IllegalOperatorException("Operators contains illegal values. Accepted value : "+LogicalOperator.AND+"/"+LogicalOperator.OR+"/"+LogicalOperator.EXCEPT);
-        }
-
-        this.editors = candidatesEditor;
-        this.editorOperators = candidatesOperator;
+        normalizeValuesAndOperators(candidatesEditor, candidatesOperator, this.editors, this.editorOperators);
     }
 
     /**
@@ -68,25 +49,6 @@ public class CriterionEditor extends Criterion {
      */
     public CriterionEditor(List<String> candidatesEditor, List<String> candidatesOperator) {
         super(TYPE_NOTICE.BIBLIO);
-
-        if (candidatesEditor.isEmpty()) {
-            throw new IllegalCriterionException("Criteria list is empty");
-        }
-
-        if (candidatesOperator.size() != candidatesEditor.size()) {
-            throw new CriterionOperatorMismatchException("Criteria list size mismatch the operators list size");
-        }
-
-        boolean onlyAcceptedOperator = candidatesOperator.stream().allMatch(operator -> (
-                LogicalOperator.AND.equals(operator) ||
-                        LogicalOperator.OR.equals(operator) ||
-                        LogicalOperator.EXCEPT.equals(operator)));
-
-        if (!onlyAcceptedOperator) {
-            throw new IllegalOperatorException("Operators contains illegal values. Accepted value : "+LogicalOperator.AND+"/"+LogicalOperator.OR+"/"+LogicalOperator.EXCEPT);
-        }
-
-        this.editors = candidatesEditor;
-        this.editorOperators = candidatesOperator;
+        normalizeValuesAndOperators(candidatesEditor, candidatesOperator, this.editors, this.editorOperators);
     }
 }
