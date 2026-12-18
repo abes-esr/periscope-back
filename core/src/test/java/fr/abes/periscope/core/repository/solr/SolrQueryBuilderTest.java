@@ -133,4 +133,36 @@ public class SolrQueryBuilderTest {
 
         assertEquals(0, query.getFilterQueries().size());
     }
+
+    @Test
+    @DisplayName("test filtres facettes avec valeurs vides, nulles ou blanches ignorés")
+    void testFiltreFacetteWithEmptyValuesIgnored() {
+        List<CriterionFacette> facettes = new LinkedList<>();
+        facettes.add(new CriterionFacette("document_type", Lists.newArrayList()));
+        facettes.add(new CriterionFacette("support_type", null));
+        facettes.add(new CriterionFacette("country", Lists.newArrayList("", "   ")));
+        facettes.add(new CriterionFacette("language", Lists.newArrayList()));
+
+        FacetQuery query = new SimpleFacetQuery();
+        query = builderQuery.addFacetsFilters(query, facettes);
+
+        assertEquals(0, query.getFilterQueries().size());
+    }
+
+    @Test
+    @DisplayName("test filtres facettes mixtes : seuls les filtres non vides sont ajoutés")
+    void testFiltreFacetteMixedEmptyAndNonEmpty() {
+        List<CriterionFacette> facettes = new LinkedList<>();
+        facettes.add(new CriterionFacette("country", Lists.newArrayList()));
+        facettes.add(new CriterionFacette("document_type", Lists.newArrayList("Périodique", "   ")));
+        facettes.add(new CriterionFacette("language", Lists.newArrayList()));
+
+        FacetQuery query = new SimpleFacetQuery();
+        query = builderQuery.addFacetsFilters(query, facettes);
+
+        assertEquals(1, query.getFilterQueries().size());
+        assertEquals("document_type", query.getFilterQueries().get(0).getCriteria().getField().getName());
+        assertEquals(1, query.getFilterQueries().get(0).getCriteria().getPredicates().size());
+        assertEquals("Périodique", query.getFilterQueries().get(0).getCriteria().getPredicates().iterator().next().getValue());
+    }
 }
