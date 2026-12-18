@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 /**
  * Représente un constructeur de requête SolR pour Periscope V2
@@ -606,17 +607,23 @@ public class SolrQueryBuilder {
     }
 
     public FacetQuery addFacetsFilters(FacetQuery query, List<CriterionFacette> facetteFilter) {
-        if (!facetteFilter.isEmpty()) {
-            Iterator<CriterionFacette> fqIt = facetteFilter.iterator();
-            while (fqIt.hasNext()) {
-                CriterionFacette facette = fqIt.next();
-                Arrays.stream(NoticeSolrField.class.getFields()).forEach(field -> {
-                    String f = facette.getZone().toLowerCase(Locale.ROOT);
-                    if (field.getName().toLowerCase(Locale.ROOT).equals(f)) {
-                        query.addFilterQuery(new SimpleFilterQuery(new Criteria(f).is(facette.getValeurs())));
-                    }
-                });
-
+        if (facetteFilter != null && !facetteFilter.isEmpty()) {
+            for (CriterionFacette facette : facetteFilter) {
+                if (facette == null || facette.getZone() == null || facette.getValeurs() == null) {
+                    continue;
+                }
+                List<String> nonEmptyValues = facette.getValeurs().stream()
+                        .filter(v -> v != null && !v.trim().isEmpty())
+                        .collect(Collectors.toList());
+                if (nonEmptyValues.isEmpty()) {
+                    continue;
+                }
+                String f = facette.getZone().toLowerCase(Locale.ROOT);
+                boolean isKnownField = Arrays.stream(NoticeSolrField.class.getFields())
+                        .anyMatch(field -> field.getName().toLowerCase(Locale.ROOT).equals(f));
+                if (isKnownField) {
+                    query.addFilterQuery(new SimpleFilterQuery(new Criteria(f).is(nonEmptyValues)));
+                }
             }
         }
         return query;
